@@ -1,8 +1,8 @@
-# TSV Review Labeler
+# Manually Label Review TSV
 
 A lightweight, zero-dependency browser GUI for manually labeling Android app reviews stored in local `.tsv` (tab-separated values) files.
 
-> **Personal Use Only:** This project is intended **only for personal use** on your own local machine. It does not include authentication, multi-user concurrency control, server-side persistence, or production security hardening.
+> **Personal Use Only:** This is a side project meant for manually labelling app reviews for the project [Android-App-Review-Sentiment-Analysis](https://github.com/shivam-tadas/Android-App-Review-Sentiment-Analysis) and is intended **only for personal use** on your own local machine. It does not include authentication, multi-user concurrency control, server-side persistence, or production security hardening. The source code has been completely written with AI tools and has not been thoroughly tested and verified.
 
 ---
 
