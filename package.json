@@ -1,0 +1,10 @@
+{
+  "name": "manually-label-tsv",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Browser GUI for manually labeling Android app reviews in a local TSV file in real time.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/tsv.test.js"
+  }
+}

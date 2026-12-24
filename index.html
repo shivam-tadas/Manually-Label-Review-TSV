@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TSV Review Labeler</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page-backdrop">
+      <section class="floating-window" aria-label="TSV Review Labeler">
+        <!-- Empty / Open File State -->
+        <div id="open-screen" class="open-screen">
+          <div class="brand-badge">TSV Manual Labeler</div>
+          <h1>Label App Reviews</h1>
+          <p class="subtitle">
+            Open a local <code>.tsv</code> file to review entries one by one and label them as
+            <strong>positive</strong>, <strong>negative</strong>, or <strong>neutral</strong>.
+            Click <strong>Save</strong> whenever you want to write your changes back to the file.
+          </p>
+
+          <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Open or drop a TSV file">
+            <div class="drop-icon" aria-hidden="true">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="12" y1="18" x2="12" y2="12" />
+                <polyline points="9 15 12 12 15 15" />
+              </svg>
+            </div>
+            <p class="drop-title">Drop your <code>.tsv</code> file here</p>
+            <p class="drop-hint">or click the button below to browse local storage</p>
+            <button id="btn-open-file" type="button" class="btn btn-primary btn-lg">
+              Open TSV File
+            </button>
+          </div>
+
+          <p id="open-error" class="error-banner hidden" role="alert"></p>
+
+          <div class="format-note">
+            <span>Expected columns:</span>
+            <code>app_name</code> <code>package_name</code> <code>review_id</code> <code>user_name</code>
+            <code>rating</code> <code>thumbs_up</code> <code>app_version</code> <code>timestamp</code>
+            <code>review_text</code> <code>manual_label</code>
+          </div>
+        </div>
+
+        <!-- Labeling Workspace State -->
+        <div id="workspace-screen" class="workspace-screen hidden">
+          <!-- Header -->
+          <header class="workspace-header">
+            <div class="file-info">
+              <span id="file-name" class="file-name" title="Opened TSV file">reviews.tsv</span>
+              <span id="sync-status" class="sync-pill sync-live">
+                <span class="sync-dot"></span>
+                <span id="sync-text">No unsaved changes</span>
+              </span>
+            </div>
+            <div class="header-actions">
+              <button id="btn-save" type="button" class="btn btn-primary btn-sm" disabled>
+                Save
+              </button>
+              <button id="btn-switch-file" type="button" class="btn btn-ghost btn-sm">
+                Open Another File
+              </button>
+            </div>
+          </header>
+
+          <!-- Progress & Filters -->
+          <div class="progress-section">
+            <div class="progress-top">
+              <div class="progress-counts">
+                <strong id="progress-summary">0 / 0 labeled</strong>
+                <span id="progress-percent" class="muted">(0%)</span>
+              </div>
+              <div class="label-tally">
+                <span class="tally tally-pos">Pos: <strong id="count-pos">0</strong></span>
+                <span class="tally tally-neu">Neu: <strong id="count-neu">0</strong></span>
+                <span class="tally tally-neg">Neg: <strong id="count-neg">0</strong></span>
+                <span class="tally tally-rem">Left: <strong id="count-rem">0</strong></span>
+              </div>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div class="toolbar-row">
+              <label class="toggle-control">
+                <input id="chk-unlabeled-only" type="checkbox" />
+                <span>Show unlabeled only</span>
+              </label>
+              <label class="toggle-control">
+                <input id="chk-auto-advance" type="checkbox" checked />
+                <span>Auto-advance after labeling</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="done-banner" class="done-banner hidden">
+            All reviews in this file have been labeled! Your TSV file is saved and up to date.
+          </div>
+
+          <div id="empty-filter-banner" class="empty-filter-banner hidden">
+            No unlabeled reviews remain. Uncheck <strong>Show unlabeled only</strong> to browse all reviews.
+          </div>
+
+          <!-- Single Review Card -->
+          <article id="review-card" class="review-card">
+            <div class="review-meta-top">
+              <div class="app-identity">
+                <span id="meta-app-name" class="app-name">Spotify</span>
+                <span id="meta-package" class="package-pill">com.spotify.music</span>
+                <span id="meta-version" class="version-pill">v9.1.88</span>
+              </div>
+              <span id="current-label-badge" class="label-badge label-unlabeled">Unlabeled</span>
+            </div>
+
+            <div class="review-meta-sub">
+              <span id="meta-rating" class="rating-stars" aria-label="Rating">★★★★★ 5/5</span>
+              <span class="dot-sep">•</span>
+              <span id="meta-user" class="meta-user">Scott</span>
+              <span class="dot-sep">•</span>
+              <span id="meta-thumbs" class="meta-thumbs">👍 8,496</span>
+              <span class="dot-sep">•</span>
+              <time id="meta-time" class="meta-time">2026-10-02</time>
+            </div>
+
+            <div id="review-text" class="review-text"></div>
+
+            <div class="review-id-row">
+              <span>Review ID: <code id="meta-review-id"></code></span>
+            </div>
+          </article>
+
+          <!-- Label Buttons -->
+          <div class="label-actions" role="group" aria-label="Assign sentiment label">
+            <button id="btn-positive" type="button" class="btn-label btn-positive" data-label="positive">
+              <span class="btn-label-title">Positive</span>
+              <kbd>1</kbd>
+            </button>
+            <button id="btn-neutral" type="button" class="btn-label btn-neutral" data-label="neutral">
+              <span class="btn-label-title">Neutral</span>
+              <kbd>2</kbd>
+            </button>
+            <button id="btn-negative" type="button" class="btn-label btn-negative" data-label="negative">
+              <span class="btn-label-title">Negative</span>
+              <kbd>3</kbd>
+            </button>
+            <button id="btn-clear" type="button" class="btn-label btn-clear" title="Clear current label">
+              <span class="btn-label-title">Clear</span>
+              <kbd>0</kbd>
+            </button>
+          </div>
+
+          <!-- Navigation Footer -->
+          <footer class="nav-footer">
+            <button id="btn-prev" type="button" class="btn btn-secondary">
+              ← Previous
+            </button>
+            <div class="nav-position">
+              <span>Review</span>
+              <input id="input-jump" type="number" min="1" value="1" aria-label="Jump to review number" />
+              <span id="nav-total">of 0</span>
+            </div>
+            <div class="nav-right-group">
+              <button id="btn-next-unlabeled" type="button" class="btn btn-ghost btn-sm" title="Jump to next unlabeled review (U)">
+                Next Unlabeled
+              </button>
+              <button id="btn-next" type="button" class="btn btn-secondary">
+                Next →
+              </button>
+            </div>
+          </footer>
+
+          <p class="shortcut-hint">
+            Shortcuts: <kbd>1</kbd> Positive · <kbd>2</kbd> Neutral · <kbd>3</kbd> Negative · <kbd>0</kbd> Clear ·
+            <kbd>←</kbd>/<kbd>→</kbd> Navigate · <kbd>U</kbd> Next Unlabeled · <kbd>Ctrl+S</kbd> Save
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
